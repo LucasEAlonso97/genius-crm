@@ -99,12 +99,25 @@ function getLeadsByClient(client) {
   return db.leads.filter(lead => clientLandingIds.has(lead.landingId))
 }
 
-function createLead(landingId, data) {
+function createLead(landingId, data = {}) {
   getLandingById(landingId)
 
+  const name = String(data.name || '').trim()
   const normalizedEmail = String(data.email || '').trim().toLowerCase()
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+  if (!name) {
+    const err = new Error('El nombre es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
+
+  if (!normalizedEmail) {
+    const err = new Error('El correo electrónico es obligatorio')
+    err.statusCode = 400
+    throw err
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
   if (!emailRegex.test(normalizedEmail)) {
     const err = new Error('Formato de correo electrónico inválido')
     err.statusCode = 400
@@ -112,7 +125,9 @@ function createLead(landingId, data) {
   }
 
   const existingLeadForEmail = db.leads.find(
-    l => l.landingId === Number(landingId) && l.email.toLowerCase() === normalizedEmail
+    l =>
+      l.landingId === Number(landingId) &&
+      String(l.email || '').trim().toLowerCase() === normalizedEmail
   )
 
   if (existingLeadForEmail) {
@@ -132,10 +147,10 @@ function createLead(landingId, data) {
   const lead = {
     id: db.nextLeadId++,
     landingId: Number(landingId),
-    name: String(data.name || '').trim(),
+    name,
     email: normalizedEmail,
-    phone: data.phone || null,
-    message: data.message || null,
+    phone: data.phone ? String(data.phone).trim() : null,
+    message: data.message ? String(data.message).trim() : null,
     discountCode,
     createdAt: new Date().toISOString()
   }
