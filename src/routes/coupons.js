@@ -56,7 +56,10 @@ router.get('/', (req, res, next) => {
  *           schema:
  *             $ref: '#/components/schemas/RedeemCouponRequest'
  *           example:
+ *             landingId: 1
  *             code: "HOTSALE2026"
+ *             phone: "1134567890"
+ *             email: "maria@example.com"
  *     responses:
  *       201:
  *         description: Cupon creado
