@@ -129,6 +129,19 @@ router.get('/find', (req, res, next) => {
  *   get:
  *     summary: Resumen de cupones emitidos, canjeados y tasa de canje
  *     tags: [Coupons]
+ *     parameters:
+ *       - in: query
+ *         name: clientEmail
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: clientEmail (ej. "maria@example.com")
+ *       - in: query
+ *         name: landingId
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: Landing (ej. 1)
  *     responses:
  *       200:
  *         description: Resumen de cupones
