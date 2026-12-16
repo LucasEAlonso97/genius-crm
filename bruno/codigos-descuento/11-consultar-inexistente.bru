@@ -1,0 +1,21 @@
+meta {
+  name: 11 - Consultar cupon inexistente responde 404
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{host}}/api/coupons?code=ZZZZ9999
+  body: none
+  auth: none
+}
+
+params:query {
+  code: ZZZZ9999
+}
+
+tests {
+  test("Responde 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

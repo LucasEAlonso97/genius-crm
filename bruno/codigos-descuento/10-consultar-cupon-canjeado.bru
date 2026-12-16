@@ -1,0 +1,27 @@
+meta {
+  name: 10 - Consultar cupon canjeado muestra su estado
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{host}}/api/coupons?code={{code}}
+  body: none
+  auth: none
+}
+
+params:query {
+  code: {{code}}
+}
+
+tests {
+  const c = res.body.coupon || res.body.data || res.body;
+  test("Responde 200 (definicion de completado: la consulta muestra el estado)", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Figura como usado, con fecha de canje", function() {
+    expect(c.used).to.equal(true);
+    expect(c.status).to.equal("canjeado");
+    expect(c.redeemedAt).to.be.a("string");
+  });
+}

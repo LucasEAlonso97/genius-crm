@@ -1,0 +1,25 @@
+meta {
+  name: 07 - Consultar cupon escrito en minusculas
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{host}}/api/coupons?code={{codeMinusculas}}
+  body: none
+  auth: none
+}
+
+params:query {
+  code: {{codeMinusculas}}
+}
+
+script:pre-request {
+  bru.setVar("codeMinusculas", bru.getVar("code").toLowerCase());
+}
+
+tests {
+  test("Encuentra el cupon igual (200)", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

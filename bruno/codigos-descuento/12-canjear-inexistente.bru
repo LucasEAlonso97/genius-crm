@@ -1,0 +1,23 @@
+meta {
+  name: 12 - Canjear cupon inexistente responde 404
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "ZZZZ9999"
+  }
+}
+
+tests {
+  test("Responde 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

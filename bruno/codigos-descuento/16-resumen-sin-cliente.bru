@@ -1,0 +1,17 @@
+meta {
+  name: 16 - Resumen sin cliente responde 400
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{host}}/api/coupons/summary
+  body: none
+  auth: none
+}
+
+tests {
+  test("Responde 400 (el resumen exige el cliente)", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

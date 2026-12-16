@@ -1,0 +1,30 @@
+meta {
+  name: 17 - Resumen por cliente
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{host}}/api/coupons/summary?client=SuenoSimple
+  body: none
+  auth: none
+}
+
+params:query {
+  client: SuenoSimple
+}
+
+tests {
+  const r = res.body.data || res.body;
+  test("Responde 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Trae total, canjeados y tasa", function() {
+    expect(r.total).to.be.a("number");
+    expect(r.redeemed).to.be.a("number");
+    expect(r.redemptionRate).to.be.a("number");
+  });
+  test("Canjeados no supera emitidos", function() {
+    expect(r.redeemed).to.be.at.most(r.total);
+  });
+}
