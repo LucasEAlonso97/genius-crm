@@ -1,0 +1,20 @@
+meta {
+  name: 15 - Endpoint find eliminado no expone cupones (404)
+  type: http
+  seq: 15
+}
+
+get {
+  url: {{host}}/api/coupons/find
+  body: none
+  auth: none
+}
+
+tests {
+  test("Responde 404 (endpoint eliminado para evitar exposicion de datos)", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+  test("No devuelve una lista de cupones", function() {
+    expect(Array.isArray(res.body)).to.equal(false);
+  });
+}

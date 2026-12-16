@@ -1,0 +1,33 @@
+meta {
+  name: 03 - Mismo email con mayusculas y espacios
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{host}}/api/landings/{{qaLandingId}}/leads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "QA Codigos",
+    "email": "  {{emailVariante}}  "
+  }
+}
+
+script:pre-request {
+  bru.setVar("emailVariante", bru.getVar("email").toUpperCase());
+}
+
+tests {
+  test("No falla con 500", function() {
+    expect(res.getStatus()).to.be.below(500);
+  });
+  test("Se reconoce como el mismo email: no hay codigo distinto", function() {
+    if (res.body && res.body.discountCode) {
+      expect(res.body.discountCode).to.equal(bru.getVar("code"));
+    }
+  });
+}

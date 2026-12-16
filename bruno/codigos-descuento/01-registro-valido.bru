@@ -1,0 +1,39 @@
+meta {
+  name: 01 - Registro valido devuelve codigo
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{host}}/api/landings/{{qaLandingId}}/leads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "QA Codigos",
+    "email": "{{email}}"
+  }
+}
+
+script:pre-request {
+  bru.setVar("qaLandingId", 2);
+  bru.setVar("email", `qa.codigo.${Date.now()}@prueba.com`);
+}
+
+script:post-response {
+  if (res.body && res.body.discountCode) bru.setVar("code", res.body.discountCode);
+}
+
+tests {
+  test("Responde 200 o 201", function() {
+    expect([200, 201]).to.include(res.getStatus());
+  });
+  test("Devuelve un codigo", function() {
+    expect(res.body.discountCode).to.be.a("string");
+  });
+  test("El codigo tiene 8 caracteres sin O, 0, I ni 1", function() {
+    expect(res.body.discountCode).to.match(/^[A-HJ-NP-Z2-9]{8}$/);
+  });
+}

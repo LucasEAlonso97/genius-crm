@@ -1,0 +1,30 @@
+meta {
+  name: 04 - Email invalido responde 400
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/api/landings/{{qaLandingId}}/leads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "QA Codigos",
+    "email": "esto-no-es-un-email"
+  }
+}
+
+tests {
+  test("Responde 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+  test("Trae un mensaje de error", function() {
+    expect(JSON.stringify(res.body)).to.not.equal("{}");
+  });
+  test("No devuelve codigo", function() {
+    expect(res.body.discountCode).to.be.undefined;
+  });
+}
