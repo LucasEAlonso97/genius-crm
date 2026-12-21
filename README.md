@@ -27,6 +27,10 @@ SueñoSimple necesita landings distintas según el momento del año: una para el
 | `GET /api/landings/:id/leads` | El equipo de ventas consulta los leads captados por una landing para hacer seguimiento. Soporta `?client={nombre}`. |
 | `POST /api/landings/:id/leads` | Simula el envío del formulario de contacto de la landing (usado por QA para verificar la captación). |
 | `GET /api/leads` | El equipo de ventas consulta todos los leads captados, con soporte de `?client={nombre}` para filtrar por cliente. |
+| `GET /api/landings/summary` | Resumen de cantidad de leads captados por cada landing. |
+| `GET /api/coupons` | Consulta el estado de un cupón por código (`?code=...`). |
+| `POST /api/coupons` | Canjea un cupón existente enviado en el body (`{ "code": "..." }`). |
+| `GET /api/coupons/summary` | Métricas de cupones emitidos, canjeados y tasa de canje (`?client=...`, opcional `&landingId=...`). |
 
 ## Requisitos
 
@@ -115,6 +119,10 @@ La carpeta `templates/` contiene ejemplos HTML renderizados de cada tipo. Abrirl
 | GET | `/api/landings/:id/leads` | Listar leads de la landing (soporta `?client={nombre}`) |
 | POST | `/api/landings/:id/leads` | Registrar un lead |
 | GET | `/api/leads` | Listar leads (soporta `?client={nombre}`) |
+| GET | `/api/landings/summary` | Resumen de leads por landing |
+| GET | `/api/coupons` | Consultar estado de un cupón por código (`?code={codigo}`) |
+| POST | `/api/coupons` | Canjear un cupón existente |
+| GET | `/api/coupons/summary` | Resumen de cupones emitidos, canjeados y tasa de canje (`?client={nombre}`) |
 
 Los siguientes endpoints están pendientes de implementación:
 
@@ -149,11 +157,13 @@ src/
 │   └── templates.js    Definicion de templates con HTML
 ├── services/
 │   ├── templateService.js
-│   └── landingService.js
+│   ├── landingService.js
+│   └── couponService.js
 ├── routes/
 │   ├── templates.js
 │   ├── landings.js
-│   └── leads.js
+│   ├── leads.js
+│   └── coupons.js
 ├── utils/
 │   └── discountCode.js Generador criptografico de codigos unicos
 └── middleware/

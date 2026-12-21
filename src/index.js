@@ -20,10 +20,7 @@ app.use((req, res, next) => {
 })
 
 app.use(express.json())
-app.use('/api/templates', templateRoutes)
-app.use('/api/landings', landingRoutes)
 app.use('/api/leads', leadRoutes)
-app.use('/api/coupons', couponRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
