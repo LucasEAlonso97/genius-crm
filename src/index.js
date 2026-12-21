@@ -8,7 +8,6 @@ const couponRoutes = require('./routes/coupons')
 
 const errorHandler = require('./middleware/errorHandler')
 
-
 const app = express()
 
 // Permite que las landings estáticas consuman la API desde otro origen (file:// o localhost).
@@ -111,6 +110,16 @@ const swaggerSpec = swaggerJsdoc({
             code: { type: 'string', example: 'LDGKUQDK' }
           }
         },
+        CouponSummary: {
+          type: 'object',
+          properties: {
+            client: { type: 'string', example: 'SuenoSimple' },
+            landingId: { type: 'integer', nullable: true, example: null },
+            total: { type: 'integer', example: 4 },
+            redeemed: { type: 'integer', example: 1 },
+            redemptionRate: { type: 'number', example: 25 }
+          }
+        },
         Error: {
           type: 'object',
           properties: {
@@ -126,10 +135,6 @@ const swaggerSpec = swaggerJsdoc({
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 app.get('/openapi.json', (req, res) => res.json(swaggerSpec))
 
-app.use('/api/templates', templateRoutes)
-app.use('/api/landings', landingRoutes)
-app.use('/api/coupons', couponRoutes)
-
 app.use(errorHandler)
 
 const PORT = process.env.PORT || 3000
@@ -139,3 +144,5 @@ app.listen(PORT, () => {
 })
 
 module.exports = app
+
+/*Se actualizaron los schemas Coupon y RedeemCouponRequest para que reflejen exactamente los campos reales de la API, se agregó el schema CouponSummary y se eliminaron los registros duplicados de app.use() para las rutas de templates, landings y coupons.*/
