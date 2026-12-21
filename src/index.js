@@ -21,10 +21,7 @@ app.use((req, res, next) => {
 })
 
 app.use(express.json())
-app.use('/api/templates', templateRoutes)
-app.use('/api/landings', landingRoutes)
 app.use('/api/leads', leadRoutes)
-app.use('/api/coupons', couponRoutes)
 
 const swaggerSpec = swaggerJsdoc({
   definition: {
@@ -93,28 +90,26 @@ const swaggerSpec = swaggerJsdoc({
           }
         },
         Coupon: {
-            type: 'object',
-            properties: {
-                id: { type: 'integer', example: 1 },
-                code: { type: 'string', example: 'SuenoSimple10' },
-                discount: { type: 'number', example: 10 },
-                used: { type: 'boolean', example: false },
-                landingId: { type: 'integer', example: 1 },
-                clientPhone: { type: 'string', format: 'phone', example: '12345678' },
-                clientEmail: { type: 'string', format: 'email', example: 'maria@gmail.com' },
-                redemptionDate: { type: 'string', format: 'date-time' },
-                redemptionIp: { type: 'string', format: 'ipv4', example: '192.168.1.1' }
-            }
+          type: 'object',
+          properties: {
+            code: { type: 'string', example: 'LDGKUQDK' },
+            status: { type: 'string', enum: ['disponible', 'canjeado'], example: 'disponible' },
+            used: { type: 'boolean', example: false },
+            discount: { type: 'number', example: 10 },
+            landingId: { type: 'integer', example: 5 },
+            client: { type: 'string', example: 'SuenoSimple' },
+            leadId: { type: 'integer', example: 4 },
+            leadEmail: { type: 'string', format: 'email', example: 'persistencia@gmail.com' },
+            issuedAt: { type: 'string', format: 'date-time', example: '2026-12-11T16:41:47.943Z' },
+            redeemedAt: { type: 'string', format: 'date-time', nullable: true, example: null }
+          }
         },
         RedeemCouponRequest: {
-            type: 'object',
-            required: ['code'],
-            properties: {
-                landingId: { type: 'integer', example: 1, nullable: false },
-                code: { type: 'string', example: 'HOTSALE2026', nullable: false },
-                phone: { type: 'string', example: '1134567890', nullable: false },
-                email: { type: 'string', format: 'email', example: 'maria@example.com', nullable: false }
-            }
+          type: 'object',
+          required: ['code'],
+          properties: {
+            code: { type: 'string', example: 'LDGKUQDK' }
+          }
         },
         Error: {
           type: 'object',
