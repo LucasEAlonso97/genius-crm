@@ -20,6 +20,8 @@ const couponService = require('../services/couponService')
  *         description: Estado del cupón (disponible o canjeado)
  *         content:
  *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Coupon'
  *             example:
  *               code: "LDGKUQDK"
  *               status: "disponible"
@@ -33,8 +35,16 @@ const couponService = require('../services/couponService')
  *               redeemedAt: null
  *       400:
  *         description: Código no enviado o vacío
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Cupón no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get('/', (req, res, next) => {
   try {
@@ -55,23 +65,34 @@ router.get('/', (req, res, next) => {
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - code
- *             properties:
- *               code:
- *                 type: string
+ *             $ref: '#/components/schemas/RedeemCouponRequest'
  *           example:
  *             code: "LDGKUQDK"
  *     responses:
  *       200:
  *         description: Cupón canjeado exitosamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Coupon'
  *       400:
  *         description: Código no enviado o vacío
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       404:
  *         description: Cupón no encontrado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  *       409:
  *         description: El cupón ya fue canjeado previamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.post('/', (req, res, next) => {
   try {
@@ -107,6 +128,8 @@ router.post('/', (req, res, next) => {
  *         description: Métricas de emisión y canje
  *         content:
  *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CouponSummary'
  *             example:
  *               client: "SuenoSimple"
  *               landingId: null
@@ -115,6 +138,10 @@ router.post('/', (req, res, next) => {
  *               redemptionRate: 25
  *       400:
  *         description: El parámetro client es obligatorio
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
 router.get('/summary', (req, res, next) => {
   try {
@@ -125,3 +152,4 @@ router.get('/summary', (req, res, next) => {
 })
 
 module.exports = router
+/*Se completó la documentación OpenAPI de los tres endpoints de cupones vinculando las referencias $ref a los schemas Coupon, RedeemCouponRequest, CouponSummary y Error en todas las respuestas (200, 400, 404 y 409). */
