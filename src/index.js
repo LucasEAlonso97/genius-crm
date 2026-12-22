@@ -1,3 +1,4 @@
+
 const express = require('express')
 const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
@@ -125,6 +126,16 @@ const swaggerSpec = swaggerJsdoc({
             read: { type: 'boolean', example: false },
             createdAt: { type: 'string', format: 'date-time' }
           }
+        },
+        CouponSummary: {
+          type: 'object',
+          properties: {
+            client: { type: 'string', example: 'SuenoSimple' },
+            landingId: { type: 'integer', nullable: true, example: null },
+            total: { type: 'integer', example: 4 },
+            redeemed: { type: 'integer', example: 1 },
+            redemptionRate: { type: 'number', example: 25 }
+            }
         },
         Error: {
           type: 'object',

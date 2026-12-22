@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const couponService = require('../services/couponService')
+const couponRateLimit = require('../middleware/couponRateLimit')
 
 /**
  * @swagger
@@ -22,6 +23,17 @@ const couponService = require('../services/couponService')
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Coupon'
+ *             example:
+ *               code: "LDGKUQDK"
+ *               status: "disponible"
+ *               used: false
+ *               discount: 10
+ *               landingId: 5
+ *               client: "SuenoSimple"
+ *               leadId: 4
+ *               leadEmail: "persistencia@gmail.com"
+ *               issuedAt: "2026-12-11T16:41:47.943Z"
+ *               redeemedAt: null
  *       400:
  *         description: Código no enviado o vacío
  *         content:
@@ -55,6 +67,8 @@ router.get('/', (req, res, next) => {
  *         application/json:
  *           schema:
  *             $ref: '#/components/schemas/RedeemCouponRequest'
+ *           example:
+ *             code: "LDGKUQDK"
  *     responses:
  *       200:
  *         description: Cupón canjeado exitosamente
@@ -80,8 +94,14 @@ router.get('/', (req, res, next) => {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes desde la misma IP
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-router.post('/', (req, res, next) => {
+router.post('/', couponRateLimit, (req, res, next) => {
   try {
     const code = req.body?.code || req.query?.code
     const coupon = couponService.redeemCoupon(code)
@@ -115,6 +135,8 @@ router.post('/', (req, res, next) => {
  *         description: Métricas de emisión y canje
  *         content:
  *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CouponSummary'
  *             example:
  *               client: "SuenoSimple"
  *               landingId: null
@@ -137,3 +159,4 @@ router.get('/summary', (req, res, next) => {
 })
 
 module.exports = router
+/*Se completó la documentación OpenAPI de los tres endpoints de cupones vinculando las referencias $ref a los schemas Coupon, RedeemCouponRequest, CouponSummary y Error en todas las respuestas (200, 400, 404 y 409). */
