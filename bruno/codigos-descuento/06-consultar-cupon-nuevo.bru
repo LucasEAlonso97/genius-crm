@@ -1,0 +1,32 @@
+meta {
+  name: 06 - Consultar cupon nuevo
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{host}}/api/coupons?code={{code}}
+  body: none
+  auth: none
+}
+
+params:query {
+  code: {{code}}
+}
+
+tests {
+  const c = res.body.coupon || res.body.data || res.body;
+  test("Responde 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Es el cupon pedido", function() {
+    expect(c.code).to.equal(bru.getVar("code"));
+  });
+  test("No esta usado", function() {
+    expect(c.used).to.equal(false);
+    expect(c.status).to.equal("disponible");
+  });
+  test("Guarda el email de quien se registro", function() {
+    expect(c.leadEmail).to.equal(bru.getVar("email"));
+  });
+}

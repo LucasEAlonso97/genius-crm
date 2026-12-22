@@ -1,0 +1,23 @@
+meta {
+  name: 09 - Canjear dos veces responde 409
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "{{code}}"
+  }
+}
+
+tests {
+  test("Responde 409", function() {
+    expect(res.getStatus()).to.equal(409);
+  });
+}

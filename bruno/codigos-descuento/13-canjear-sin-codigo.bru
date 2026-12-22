@@ -1,0 +1,23 @@
+meta {
+  name: 13 - Canjear sin codigo responde 400
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": ""
+  }
+}
+
+tests {
+  test("Responde 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

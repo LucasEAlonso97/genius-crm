@@ -1,0 +1,29 @@
+meta {
+  name: 02 - Mismo email no genera codigo nuevo
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{host}}/api/landings/{{qaLandingId}}/leads
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "name": "QA Codigos",
+    "email": "{{email}}"
+  }
+}
+
+tests {
+  test("No falla con 500", function() {
+    expect(res.getStatus()).to.be.below(500);
+  });
+  test("Si devuelve codigo, es el mismo que la primera vez", function() {
+    if (res.body && res.body.discountCode) {
+      expect(res.body.discountCode).to.equal(bru.getVar("code"));
+    }
+  });
+}

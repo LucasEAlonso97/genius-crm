@@ -1,0 +1,17 @@
+meta {
+  name: 14 - Consultar sin codigo responde 400
+  type: http
+  seq: 14
+}
+
+get {
+  url: {{host}}/api/coupons
+  body: none
+  auth: none
+}
+
+tests {
+  test("Responde 400", function() {
+    expect(res.getStatus()).to.equal(400);
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: 08 - Canjear cupon valido
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{host}}/api/coupons
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "code": "{{code}}"
+  }
+}
+
+tests {
+  const c = res.body.coupon || res.body.data || res.body;
+  test("Responde 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Queda marcado como usado", function() {
+    expect(c.used).to.equal(true);
+    expect(c.status).to.equal("canjeado");
+  });
+  test("Guarda la fecha de canje", function() {
+    expect(c.redeemedAt).to.be.a("string");
+  });
+}
