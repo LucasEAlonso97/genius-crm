@@ -1,6 +1,7 @@
 const db = require('../data/db')
 const templateService = require('./templateService')
 const { generateUniqueDiscountCode } = require('../utils/discountCode')
+const notificationService = require('./notificationService')
 
 function getAllLandings(client) {
   let landings = db.landings
@@ -100,7 +101,7 @@ function getLeadsByClient(client) {
 }
 
 function createLead(landingId, data = {}) {
-  getLandingById(landingId)
+  const landing = getLandingById(landingId)
 
   const name = String(data.name || '').trim()
   const normalizedEmail = String(data.email || '').trim().toLowerCase()
@@ -131,9 +132,7 @@ function createLead(landingId, data = {}) {
   )
 
   if (existingLeadForEmail) {
-    const err = new Error('Ya se generó un código de descuento para este correo electrónico')
-    err.statusCode = 409
-    throw err
+    return { lead: existingLeadForEmail, isDuplicate: true }
   }
 
   const existingCodes = new Set(
@@ -158,7 +157,8 @@ function createLead(landingId, data = {}) {
 
   db.leads.push(lead)
   db.save()
-  return lead
+  notificationService.notifyNewLead(landing, lead)
+  return { lead, isDuplicate: false }
 }
 
 module.exports = {

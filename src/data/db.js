@@ -7,6 +7,7 @@ const initialData = {
   nextLandingId: 7,
   nextLeadId: 4,
   nextCouponId: 4,
+  nextNotificationId: 1,
   landings: [
     {
       id: 1,
@@ -134,39 +135,40 @@ const initialData = {
   ],
   coupons: [
     {
-        id: 1,
-        code: "HOTSALE2026",
-        discount: 10,
-        used: false,
-        landingId: null,
-        clientEmail: null,
-        clientPhone: null,
-        redemptionDate: "2026-04-15T14:30:00.000Z",
-        redemptionIp: null
+      id: 1,
+      code: 'HOTSALE2026',
+      discount: 10,
+      used: false,
+      landingId: null,
+      clientEmail: null,
+      clientPhone: null,
+      redemptionDate: '2026-04-15T14:30:00.000Z',
+      redemptionIp: null
     },
     {
-        id: 2,
-        code: "HOTSALE1134567890",
-        discount: 10,
-        used: true,
-        landingId: 1,
-        clientEmail: "maria@example.com",
-        clientPhone: "1134567890",
-        redemptionDate: "2026-04-15T14:30:00.000Z",
-        redemptionIp: "192.168.1.1"
+      id: 2,
+      code: 'HOTSALE1134567890',
+      discount: 10,
+      used: true,
+      landingId: 1,
+      clientEmail: 'maria@example.com',
+      clientPhone: '1134567890',
+      redemptionDate: '2026-04-15T14:30:00.000Z',
+      redemptionIp: '192.168.1.1'
     },
     {
-        id: 3,
-        code: "DECEMER1134567891",
-        discount: 10,
-        used: true,
-        landingId: 1,
-        clientEmail: "juan@example.com",
-        clientPhone: "1134567891",
-        redemptionDate: "2026-04-16T14:30:00.000Z",
-        redemptionIp: "192.168.1.2"
+      id: 3,
+      code: 'DECEMER1134567891',
+      discount: 10,
+      used: true,
+      landingId: 1,
+      clientEmail: 'juan@example.com',
+      clientPhone: '1134567891',
+      redemptionDate: '2026-04-16T14:30:00.000Z',
+      redemptionIp: '192.168.1.2'
     }
-  ]
+  ],
+  notifications: []
 }
 
 function loadDb() {
@@ -174,7 +176,10 @@ function loadDb() {
     if (fs.existsSync(STORAGE_PATH)) {
       const raw = fs.readFileSync(STORAGE_PATH, 'utf-8').trim()
       if (raw) {
-        return JSON.parse(raw)
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed.notifications)) parsed.notifications = []
+        if (typeof parsed.nextNotificationId !== 'number') parsed.nextNotificationId = 1
+        return parsed
       }
     }
   } catch (err) {

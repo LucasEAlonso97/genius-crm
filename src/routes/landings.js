@@ -234,7 +234,7 @@ router.get('/:id/leads', (req, res, next) => {
  * /api/landings/{id}/leads:
  *   post:
  *     summary: Registrar un lead en la landing y generar código de descuento único
- *     description: Registra el lead, valida que el correo no esté duplicado para esa landing y devuelve un código de descuento aleatorio de 8 caracteres asociado al lead.
+ *     description: Registra el lead, valida que el correo no esté duplicado para esa landing y devuelve un código de descuento aleatorio de 8 caracteres asociado al lead. Si el correo ya existe en esa landing, devuelve 200 con el lead y su código existente.
  *     tags: [Landings]
  *     parameters:
  *       - in: path
@@ -254,6 +254,12 @@ router.get('/:id/leads', (req, res, next) => {
  *             phone: "1134567890"
  *             message: null
  *     responses:
+ *       200:
+ *         description: Ya existe un lead para este correo en esta landing; se devuelve el lead existente con su código de descuento
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Lead'
  *       201:
  *         description: Lead registrado con código de descuento único generado
  *         content:
@@ -272,17 +278,11 @@ router.get('/:id/leads', (req, res, next) => {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
- *       409:
- *         description: Ya existe un código de descuento generado para este correo en esta landing
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Error'
  */
 router.post('/:id/leads', (req, res, next) => {
   try {
-    const lead = landingService.createLead(req.params.id, req.body)
-    res.status(201).json(lead)
+    const { lead, isDuplicate } = landingService.createLead(req.params.id, req.body)
+    res.status(isDuplicate ? 200 : 201).json(lead)
   } catch (err) {
     next(err)
   }

@@ -1,3 +1,4 @@
+
 const express = require('express')
 const swaggerJsdoc = require('swagger-jsdoc')
 const swaggerUi = require('swagger-ui-express')
@@ -5,6 +6,7 @@ const templateRoutes = require('./routes/templates')
 const landingRoutes = require('./routes/landings')
 const leadRoutes = require('./routes/leads')
 const couponRoutes = require('./routes/coupons')
+const notificationRoutes = require('./routes/notifications')
 
 const errorHandler = require('./middleware/errorHandler')
 
@@ -13,7 +15,7 @@ const app = express()
 // Permite que las landings estáticas consuman la API desde otro origen (file:// o localhost).
 app.use((req, res, next) => {
   res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PATCH,OPTIONS')
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Accept')
   if (req.method === 'OPTIONS') return res.sendStatus(204)
   next()
@@ -110,6 +112,21 @@ const swaggerSpec = swaggerJsdoc({
             code: { type: 'string', example: 'LDGKUQDK' }
           }
         },
+        Notification: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            type: { type: 'string', example: 'new_lead' },
+            channel: { type: 'string', example: 'dashboard' },
+            landingId: { type: 'integer', example: 6 },
+            landingName: { type: 'string', example: 'Mundial 2026 - Match Sale' },
+            client: { type: 'string', nullable: true, example: 'SuenoSimple' },
+            leadId: { type: 'integer', example: 4 },
+            leadName: { type: 'string', example: 'Maria Gomez' },
+            read: { type: 'boolean', example: false },
+            createdAt: { type: 'string', format: 'date-time' }
+          }
+        },
         CouponSummary: {
           type: 'object',
           properties: {
@@ -118,7 +135,7 @@ const swaggerSpec = swaggerJsdoc({
             total: { type: 'integer', example: 4 },
             redeemed: { type: 'integer', example: 1 },
             redemptionRate: { type: 'number', example: 25 }
-          }
+            }
         },
         Error: {
           type: 'object',
@@ -135,6 +152,11 @@ const swaggerSpec = swaggerJsdoc({
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
 app.get('/openapi.json', (req, res) => res.json(swaggerSpec))
 
+app.use('/api/templates', templateRoutes)
+app.use('/api/landings', landingRoutes)
+app.use('/api/coupons', couponRoutes)
+app.use('/api/notifications', notificationRoutes)
+
 app.use(errorHandler)
 
 const PORT = process.env.PORT || 3000
@@ -144,5 +166,3 @@ app.listen(PORT, () => {
 })
 
 module.exports = app
-
-/*Se actualizaron los schemas Coupon y RedeemCouponRequest para que reflejen exactamente los campos reales de la API, se agregó el schema CouponSummary y se eliminaron los registros duplicados de app.use() para las rutas de templates, landings y coupons.*/

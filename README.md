@@ -31,6 +31,8 @@ SueñoSimple necesita landings distintas según el momento del año: una para el
 | `GET /api/coupons` | Consulta el estado de un cupón por código (`?code=...`). |
 | `POST /api/coupons` | Canjea un cupón existente enviado en el body (`{ "code": "..." }`). |
 | `GET /api/coupons/summary` | Métricas de cupones emitidos, canjeados y tasa de canje (`?client=...`, opcional `&landingId=...`). |
+| `GET /api/notifications` | Lista las notificaciones de nuevos leads ordenadas de la más reciente a la más antigua. Soporta `?unreadOnly=true` y `?client={nombre}`. |
+| `PATCH /api/notifications/:id/read` | Marca una notificación específica como leída. |
 
 ## Requisitos
 
@@ -85,7 +87,7 @@ Este proyecto expone Swagger UI en `http://localhost:3000/api-docs` (con la apli
     "title": "Cyber Monday: ofertas de sueño",
     "description": "Registrate y accedé primero a los precios de Cyber Monday.",
     "ctaText": "Quiero acceso anticipado",
-    "privacyUrl": "https://suenosimple.com/privacidad"
+    "privacyUrl": "[https://suenosimple.com/privacidad](https://suenosimple.com/privacidad)"
   }
 }
 ```
@@ -123,6 +125,8 @@ La carpeta `templates/` contiene ejemplos HTML renderizados de cada tipo. Abrirl
 | GET | `/api/coupons` | Consultar estado de un cupón por código (`?code={codigo}`) |
 | POST | `/api/coupons` | Canjear un cupón existente |
 | GET | `/api/coupons/summary` | Resumen de cupones emitidos, canjeados y tasa de canje (`?client={nombre}`) |
+| GET | `/api/notifications` | Listar notificaciones de nuevos leads (soporta `?unreadOnly=true` y `?client={nombre}`) |
+| PATCH | `/api/notifications/:id/read` | Marcar una notificación específica como leída |
 
 Los siguientes endpoints están pendientes de implementación:
 
@@ -149,26 +153,30 @@ La landing ID 3 tiene 3 leads precargados para facilitar las pruebas.
 
 ## Estructura del proyecto
 
+```text
 src/
 ├── index.js            Punto de entrada, configuracion de Express y Swagger
 ├── data/
-│   ├── db.js           Carga y persistencia en JSON (landings, leads)
+│   ├── db.js           Carga y persistencia en JSON (landings, leads, coupons, notifications)
 │   ├── storage.json    Almacenamiento persistente local (generado automaticamente)
 │   └── templates.js    Definicion de templates con HTML
 ├── services/
 │   ├── templateService.js
 │   ├── landingService.js
-│   └── couponService.js
+│   ├── couponService.js
+│   └── notificationService.js
 ├── routes/
 │   ├── templates.js
 │   ├── landings.js
 │   ├── leads.js
-│   └── coupons.js
+│   ├── coupons.js
+│   └── notifications.js
 ├── utils/
 │   └── discountCode.js Generador criptografico de codigos unicos
 └── middleware/
     └── errorHandler.js
 templates/              Ejemplos HTML renderizados de cada template
+```
 
 ## Cómo trabajar en este repositorio
 
@@ -181,5 +189,32 @@ templates/              Ejemplos HTML renderizados de cada template
 Al registrar un lead mediante `POST /api/landings/:id/leads`, la API genera automáticamente un código de descuento único asociado al lead y lo devuelve en el campo `discountCode` de la respuesta.
 
 - **Formato y seguridad:** Código aleatorio de 8 caracteres alfanuméricos generados con `crypto.randomInt`, excluyendo caracteres visualmente ambiguos (`0`, `O`, `1`, `I`).
-- **Unicidad y control anti-abuso:** Antes de asignar el código se verifica contra todos los leads registrados que no exista previamente. Además, se valida el formato del correo electrónico y se restringe a un único registro/código por correo electrónico y landing (`409 Conflict` ante duplicados).
+- **Unicidad y control anti-abuso:** Antes de asignar el código se verifica contra todos los leads registrados que no exista previamente. Además, se valida el formato del correo electrónico y se restringe a un único registro/código por correo electrónico y landing (`200 OK` devolviendo el lead y su código existente ante duplicados).
 - **Almacenamiento y persistencia ante reinicios:** `Landing CRM` persiste tanto los leads como sus códigos de descuento asociados en disco dentro de `src/data/storage.json` mediante `db.save()`. Gracias a esto, **los registros y códigos sobreviven a los reinicios del servicio** (si se elimina `storage.json`, al reiniciar vuelve a generarse con los datos semilla de `src/data/db.js`).
+
+## Notificaciones de nuevos leads
+
+Cada vez que se registra un lead **nuevo** en una landing (`POST /api/landings/:id/leads`), el CRM genera automáticamente una notificación con los datos mínimos (`landingId`, `landingName`, `client`, `leadId`, `leadName`, `channel`, `read`, `createdAt`).
+
+- **Duplicados:** si el correo ya existe en esa landing, no se dispara ninguna notificación.
+- **Tolerancia a fallos:** si falla la generación del aviso, el registro del lead no se interrumpe; el error queda registrado en consola (`console.error`).
+
+### Configuración del canal
+
+El canal se define mediante la variable de entorno `NOTIFICATION_CHANNEL`:
+
+| Variable | Valores soportados | Valor por defecto | Descripción |
+| :--- | :--- | :--- | :--- |
+| `NOTIFICATION_CHANNEL` | `dashboard` | `dashboard` | Almacena las notificaciones en la base de datos (`src/data/storage.json`) para ser consultadas desde el Dashboard. |
+
+Ejemplo de uso al levantar el servidor:
+
+```bash
+# Windows (PowerShell)
+$env:NOTIFICATION_CHANNEL="dashboard"; npm start
+
+# Linux / macOS / Git Bash
+NOTIFICATION_CHANNEL=dashboard npm start
+```
+
+Si no se define la variable (o se ingresa un valor no soportado), el sistema usa `dashboard` por defecto.
