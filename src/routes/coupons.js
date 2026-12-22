@@ -1,6 +1,7 @@
 const express = require('express')
 const router = express.Router()
 const couponService = require('../services/couponService')
+const couponRateLimit = require('../middleware/couponRateLimit')
 
 /**
  * @swagger
@@ -93,8 +94,14 @@ router.get('/', (req, res, next) => {
  *           application/json:
  *             schema:
  *               $ref: '#/components/schemas/Error'
+ *       429:
+ *         description: Demasiadas solicitudes desde la misma IP
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
  */
-router.post('/', (req, res, next) => {
+router.post('/', couponRateLimit, (req, res, next) => {
   try {
     const code = req.body?.code || req.query?.code
     const coupon = couponService.redeemCoupon(code)
