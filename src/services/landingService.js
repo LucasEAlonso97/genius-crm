@@ -105,6 +105,8 @@ function createLead(landingId, data = {}) {
 
   const name = String(data.name || '').trim()
   const normalizedEmail = String(data.email || '').trim().toLowerCase()
+  const phone = String(data.phone || '').trim();
+  const message = String(data.message || '').trim();
 
   if (!name) {
     const err = new Error('El nombre es obligatorio')
@@ -133,6 +135,18 @@ function createLead(landingId, data = {}) {
 
   if (existingLeadForEmail) {
     return { lead: existingLeadForEmail, isDuplicate: true }
+  }
+
+  if (! (phone.length == 10)) {
+    const err = new Error('El telefono tiene la longitud invalida')
+    err.statusCode = 400
+    throw err
+  }
+
+  if (message && message.length > 500) {
+    const err = new Error('El mensaje es demasiado largo')
+    err.statusCode = 400
+    throw err
   }
 
   const existingCodes = new Set(
